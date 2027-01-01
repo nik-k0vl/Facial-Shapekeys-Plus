@@ -23,14 +23,14 @@ class MESH_MT_skp_shape_key_other_context_menu(bpy.types.Menu):
         
         op = layout.operator(
             operator='object.skp_shape_key_sort',
-            text=core.strings['menus.ShapeKeyOtherContextMenu.draw.operator[Sort Selected A to Z]'],
+            text=core.strings['menus.ShapeKeyOtherContextMenu.draw.operator[Sort A to Z]'],
             translate=False,
             icon='SORTALPHA')
         op.order = 'ASCENDING'
 
         op = layout.operator(
             operator='object.skp_shape_key_sort',
-            text=core.strings['menus.ShapeKeyOtherContextMenu.draw.operator[Sort Selected Z to A]'],
+            text=core.strings['menus.ShapeKeyOtherContextMenu.draw.operator[Sort Z to A]'],
             translate=False,
             icon='SORTALPHA')
         op.order = 'DESCENDING'

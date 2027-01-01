@@ -76,13 +76,17 @@ Check one shape key's checkbox, then **Shift+click** another checkbox to select 
 every key between them. Other checked keys stay selected, and further Shift+clicks use the
 original starting checkbox. A normal click toggles one checkbox and sets a new starting point.
 
-Use **Sort Selected A to Z** or **Sort Selected Z to A** in the downward-arrow menu to sort
-checked keys alphabetically, ignoring capitalization. At least two checked keys are required.
-Scattered selections are sorted in their existing positions, leaving unchecked siblings in place.
-Each parent folder is sorted separately, so keys keep their folder membership. Selected folders
-move with their contents as a single block; their unchecked contents keep their order. Because
-folder blocks can differ in size, row numbers may change when folders are reordered. The Basis,
-active key, checkbox selections, and Shift-click starting key are preserved.
+Use **Sort A to Z** or **Sort Z to A** in the downward-arrow menu to sort alphabetically,
+ignoring capitalization. With no checkboxes checked, all keys and folder contents are sorted.
+Otherwise, checked regular keys sort in their existing sibling positions, and checking a folder
+includes all its contents. Mixed selections at the root and inside folders are handled separately,
+so keys keep their folder membership. A single checked key or folder is also supported.
+
+Folders always move below regular keys at each level, including nested folders and sorting
+Z to A. Folder names sort alphabetically within that bottom group, and folders move with their
+contents. This folder placement applies even to unchecked folders; unchecked regular keys keep
+their order. Row numbers can change as folder blocks move. The Basis, active key, checkbox
+selections, and Shift-click starting key are preserved.
 
 - **Driver Sub-Panel**
 > View and edit the driver for a shape key’s value directly within the Facial-Shapekeys++ panel.
@@ -147,4 +151,5 @@ git push --atomic origin master vX.Y.Z
 The **Release add-on** GitHub Actions workflow checks the version, builds the ZIP, and publishes
 a release with that ZIP attached. It uses GitHub's built-in token; no additional secrets are
 required. The workflow also supports manual runs for an existing version tag, accepting
-both `X.Y.Z` and `vX.Y.Z` in the tag input.
+both `X.Y.Z` and `vX.Y.Z` in the tag input. For an existing release, it replaces the installable
+ZIP and updates its release notes.

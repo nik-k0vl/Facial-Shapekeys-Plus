@@ -25,9 +25,7 @@ class OBJECT_OT_skp_shape_key_sort(bpy.types.Operator):
         if not shape_keys or obj.mode == 'EDIT':
             return False
 
-        indices = core.key.get_selected_indices()
-        return (len({index for index in indices if 0 < index < len(shape_keys.key_blocks)}) > 1
-                and bpy.ops.object.shape_key_move.poll())
+        return len(shape_keys.key_blocks) > 1 and bpy.ops.object.shape_key_move.poll()
 
     def execute(self, context):
         obj = context.object
@@ -36,9 +34,6 @@ class OBJECT_OT_skp_shape_key_sort(bpy.types.Operator):
         key_props = shape_keys.shape_keys_plus
         selections = [key_blocks[index].name for index in core.key.get_selected_indices()
                       if 0 < index < len(key_blocks)]
-        if len(set(selections)) < 2:
-            return {'CANCELLED'}
-
         tree = memory.tree()
         original_order = list(tree.get_flattened())
         tree.sort_selected(selections, reverse=self.order == 'DESCENDING')

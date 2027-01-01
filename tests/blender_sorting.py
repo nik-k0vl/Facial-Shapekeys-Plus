@@ -99,13 +99,18 @@ class SortingTests(unittest.TestCase):
         self.sort('DESCENDING')
         self.assert_tree(['Basis', 'Zeta', 'fixed', 'beta', 'middle', 'Alpha'])
 
-    def test_no_selection_or_one_selection_disables_sorting(self):
+    def test_sorting_is_enabled_without_selection_and_with_one_checked_key(self):
         self.assertFalse(bpy.ops.object.skp_shape_key_sort.poll())
         self.make_tree(['Basis', 'Zeta', 'Alpha'])
-        self.assertFalse(bpy.ops.object.skp_shape_key_sort.poll())
+        self.assertTrue(bpy.ops.object.skp_shape_key_sort.poll())
+        self.sort()
+        self.assert_tree(['Basis', 'Alpha', 'Zeta'])
+        self.assert_selected()
         self.check('Zeta')
-        self.assertFalse(bpy.ops.object.skp_shape_key_sort.poll())
-        self.assert_tree(['Basis', 'Zeta', 'Alpha'])
+        self.assertTrue(bpy.ops.object.skp_shape_key_sort.poll())
+        self.sort('DESCENDING')
+        self.assert_tree(['Basis', 'Alpha', 'Zeta'])
+        self.assert_selected('Zeta')
 
     def test_edit_mode_disables_sorting(self):
         self.make_tree(['Basis', 'Zeta', 'Alpha'])
@@ -132,8 +137,8 @@ class SortingTests(unittest.TestCase):
                         ['F2', 'Delta', 'keep', 'Charlie'], 'LooseA'])
         self.check('Zulu', 'Alpha', 'Delta', 'Charlie', 'LooseZ', 'LooseA')
         self.sort()
-        self.assert_tree(['Basis', ['F1', 'Alpha', 'unchanged', 'Zulu'], 'LooseA',
-                          ['F2', 'Charlie', 'keep', 'Delta'], 'LooseZ'])
+        self.assert_tree(['Basis', 'LooseA', 'LooseZ', ['F1', 'Alpha', 'unchanged', 'Zulu'],
+                          ['F2', 'Charlie', 'keep', 'Delta']])
         self.assert_selected('Zulu', 'Alpha', 'Delta', 'Charlie', 'LooseZ', 'LooseA')
 
     def test_one_selected_key_per_folder_keeps_membership_and_order(self):
@@ -151,16 +156,16 @@ class SortingTests(unittest.TestCase):
         settings = {key.name: key.vertex_group for key in self.keys if addon.core.key.is_folder(key)}
         self.check('ZuluFolder', 'AlphaFolder')
         self.sort()
-        self.assert_tree(['Basis', ['AlphaFolder', ['Nested', 'nchild'], 'inside'], 'stay',
-                          ['ZuluFolder', 'zchild', 'achild'], ['MiddleFixed', 'foo']])
+        self.assert_tree(['Basis', 'stay', ['AlphaFolder', 'inside', ['Nested', 'nchild']],
+                          ['MiddleFixed', 'foo'], ['ZuluFolder', 'achild', 'zchild']])
         self.assertEqual({name: self.keys[name].vertex_group for name in settings}, settings)
         self.assert_selected('ZuluFolder', 'AlphaFolder')
 
-    def test_selected_descendants_sort_without_implicitly_sorting_other_children(self):
+    def test_selected_folders_include_all_their_children(self):
         self.make_tree(['Basis', ['Zulu', 'z', 'fixed', 'a'], ['Alpha', 'd', 'c']])
         self.check('Zulu', 'Alpha', 'z', 'a')
         self.sort()
-        self.assert_tree(['Basis', ['Alpha', 'd', 'c'], ['Zulu', 'a', 'fixed', 'z']])
+        self.assert_tree(['Basis', ['Alpha', 'c', 'd'], ['Zulu', 'a', 'fixed', 'z']])
         self.assert_selected('Zulu', 'Alpha', 'z', 'a')
 
     def test_alphabetical_order_ignores_case_and_is_stable_for_equal_names(self):
@@ -204,7 +209,7 @@ class SortingTests(unittest.TestCase):
         self.assertEqual(self.props.select_anchor, 2)
 
     def test_geometry_relative_keys_drivers_and_animation_stay_with_keys(self):
-        self.make_tree(['Basis', 'Zulu', 'Alpha'])
+        self.make_tree(['Basis', ['Folder', 'fChild'], 'Zulu', 'Alpha'])
         self.keys['Zulu'].data[0].co.z = 3
         self.keys['Alpha'].data[1].co.z = 5
         self.keys['Alpha'].relative_key = self.keys['Zulu']
@@ -221,7 +226,7 @@ class SortingTests(unittest.TestCase):
         paths = [curve.data_path for curve in animation.drivers]
         self.check('Zulu', 'Alpha')
         self.sort()
-        self.assert_tree(['Basis', 'Alpha', 'Zulu'])
+        self.assert_tree(['Basis', 'Alpha', 'Zulu', ['Folder', 'fChild']])
         self.assertEqual(self.keys['Zulu'].data[0].co.z, 3)
         self.assertEqual(self.keys['Alpha'].data[1].co.z, 5)
         self.assertEqual(self.keys['Alpha'].relative_key.name, 'Zulu')
@@ -259,8 +264,105 @@ class SortingTests(unittest.TestCase):
             buttons = [record for record in layout.records if record[0] == 'object.skp_shape_key_sort']
             self.assertEqual([record[2].order for record in buttons], ['ASCENDING', 'DESCENDING'])
             self.assertEqual([record[1]['text'] for record in buttons],
-                             ['Sort Selected A to Z', 'Sort Selected Z to A'])
-            self.assertEqual(bpy.ops.object.skp_shape_key_sort.poll(), selected)
+                             ['Sort A to Z', 'Sort Z to A'])
+            self.assertTrue(bpy.ops.object.skp_shape_key_sort.poll())
+
+    def test_no_selection_sorts_the_entire_nested_hierarchy_ascending(self):
+        self.make_tree(['ZZZ Reference', ['zFolder', 'ZuluInner', ['aNested', 'zSub', 'aSub'],
+                        'alphaInner', 'middleInner'], 'zRoot', ['aFolder'], 'aRoot',
+                        ['mFolder', 'bChild', 'aChild']])
+        self.sort()
+        self.assert_tree(['ZZZ Reference', 'aRoot', 'zRoot', ['aFolder'],
+                          ['mFolder', 'aChild', 'bChild'], ['zFolder', 'alphaInner',
+                          'middleInner', 'ZuluInner', ['aNested', 'aSub', 'zSub']]])
+        self.assert_selected()
+
+    def test_no_selection_descending_keeps_all_folder_groups_at_the_bottom(self):
+        self.make_tree(['Basis', ['aFolder'], 'aRoot', ['zFolder', ['aNested', 'aSub', 'zSub'],
+                        'alphaInner', 'ZuluInner', 'middleInner'], 'zRoot',
+                        ['mFolder', 'aChild', 'bChild']])
+        self.sort('DESCENDING')
+        self.assert_tree(['Basis', 'zRoot', 'aRoot', ['zFolder', 'ZuluInner', 'middleInner',
+                          'alphaInner', ['aNested', 'zSub', 'aSub']],
+                          ['mFolder', 'bChild', 'aChild'], ['aFolder']])
+        self.assert_selected()
+
+    def test_only_checked_children_sort_while_unchecked_root_keys_keep_their_order(self):
+        self.make_tree(['Basis', ['Folder', 'Zulu', 'fixed', 'Alpha'], 'RootZ', 'RootA'])
+        self.check('Zulu', 'Alpha')
+        self.sort()
+        self.assert_tree(['Basis', 'RootZ', 'RootA', ['Folder', 'Alpha', 'fixed', 'Zulu']])
+        self.assert_selected('Zulu', 'Alpha')
+
+    def test_a_single_checked_folder_sorts_all_descendants(self):
+        self.make_tree(['Basis', ['Folder', 'z', ['Nested', 'n_z', 'n_a'], 'a'], 'root'])
+        self.check('Folder')
+        self.obj.active_shape_key_index = self.keys.find('Folder')
+        self.assertTrue(bpy.ops.object.skp_shape_key_sort.poll())
+        self.sort()
+        self.assert_tree(['Basis', 'root', ['Folder', 'a', 'z', ['Nested', 'n_a', 'n_z']]])
+        self.assert_selected('Folder')
+        self.assertEqual(self.obj.active_shape_key.name, 'Folder')
+        self.assertEqual(self.props.select_anchor, self.keys.find('Folder'))
+
+    def test_a_single_checked_regular_key_still_moves_unchecked_folders_to_the_bottom(self):
+        self.make_tree(['Basis', ['Zoo'], 'Zulu', ['Alpha'], 'fixed', 'beta', ['Middle']])
+        self.check('Zulu')
+        self.sort()
+        self.assert_tree(['Basis', 'Zulu', 'fixed', 'beta', ['Alpha'], ['Middle'], ['Zoo']])
+        self.assert_selected('Zulu')
+
+    def test_mixed_selection_descending_keeps_unchecked_folder_contents_unchanged(self):
+        self.make_tree(['Basis', ['aFolder', 'fa_z', 'fixedA', 'fa_a'], 'aRoot', 'fixedRoot',
+                        'zRoot', ['zFolder', 'fz_a', 'fz_b']])
+        self.check('aRoot', 'zRoot', 'fa_z', 'fa_a')
+        self.sort('DESCENDING')
+        self.assert_tree(['Basis', 'zRoot', 'fixedRoot', 'aRoot', ['zFolder', 'fz_a', 'fz_b'],
+                          ['aFolder', 'fa_z', 'fixedA', 'fa_a']])
+        self.assert_selected('aRoot', 'zRoot', 'fa_z', 'fa_a')
+
+    def test_unchecked_nested_folders_are_grouped_last_with_selection_elsewhere(self):
+        self.make_tree(['Basis', ['Outer', ['zNested', 'left'], 'zKey',
+                        ['aNested', 'right'], 'aKey'], 'root'])
+        self.check('root')
+        self.sort()
+        self.assert_tree(['Basis', 'root', ['Outer', 'zKey', 'aKey',
+                          ['aNested', 'right'], ['zNested', 'left']]])
+        self.assert_selected('root')
+
+    def test_sort_all_keeps_active_folder_and_does_not_create_checkbox_selections(self):
+        self.make_tree(['Basis', ['Zoo', 'zInside', 'aInside'], 'zRoot', 'aRoot', ['Alpha']])
+        self.obj.active_shape_key_index = self.keys.find('Zoo')
+        self.sort()
+        self.assert_tree(['Basis', 'aRoot', 'zRoot', ['Alpha'], ['Zoo', 'aInside', 'zInside']])
+        self.assertEqual(self.obj.active_shape_key.name, 'Zoo')
+        self.assert_selected()
+        self.assertEqual(self.props.select_anchor_name, '')
+        self.assertEqual(addon.memory.tree.active.tree, addon.memory.tree().tree)
+
+    def test_sorting_remains_disabled_with_only_the_basis(self):
+        self.make_tree(['Basis'])
+        self.assertFalse(bpy.ops.object.skp_shape_key_sort.poll())
+
+    def test_sort_all_undo_redo_preserves_folder_membership_and_active_key(self):
+        original = ['Basis', ['Folder', 'zChild', 'aChild'], 'zRoot', 'aRoot']
+        expected = ['Basis', 'aRoot', 'zRoot', ['Folder', 'aChild', 'zChild']]
+        self.make_tree(original)
+        self.obj.active_shape_key_index = self.keys.find('aRoot')
+        bpy.ops.ed.undo_push(message='Before sorting all keys')
+        bpy.ops.object.skp_shape_key_sort('EXEC_DEFAULT', True, order='ASCENDING')
+        self.assert_tree(expected)
+        self.assert_selected()
+        bpy.ops.ed.undo()
+        self.obj = bpy.data.objects['SortingMesh']
+        self.assert_tree(original)
+        self.assertEqual(self.obj.active_shape_key.name, 'aRoot')
+        self.assert_selected()
+        bpy.ops.ed.redo()
+        self.obj = bpy.data.objects['SortingMesh']
+        self.assert_tree(expected)
+        self.assertEqual(self.obj.active_shape_key.name, 'aRoot')
+        self.assert_selected()
 
     def test_sort_survives_undo_redo_with_selection_and_active_key(self):
         self.make_tree(['Basis', 'Zulu', 'Alpha'])

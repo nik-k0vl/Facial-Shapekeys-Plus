@@ -1,5 +1,10 @@
 v2.2.5
     - PATCH
+        - Updated sorting to handle no selection (sort everything), a single checked key,
+            and mixed selections inside and outside folders. A checked folder includes
+            all its contents. Folders always sort below regular keys at every level,
+            including in descending order, and sort alphabetically within their group.
+        - Updated release automation to replace the ZIP and notes of an existing release.
         - Added a Remove Empty Shape Keys button at the bottom of the add-on panel.
             Checks every non-folder shape key against Basis using a per-vertex distance
             threshold of 1e-9 in mesh coordinates, regardless of checkbox selection.
