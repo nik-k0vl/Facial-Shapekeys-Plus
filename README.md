@@ -153,3 +153,30 @@ a release with that ZIP attached. It uses GitHub's built-in token; no additional
 required. The workflow also supports manual runs for an existing version tag, accepting
 both `X.Y.Z` and `vX.Y.Z` in the tag input. For an existing release, it replaces the installable
 ZIP and updates its release notes.
+
+## Performance checks
+
+Joining and sorting share a reorder planner that replaces long runs of single-row moves
+with direct native Blender moves. Small edits still use adjacent moves when those cost fewer
+calls. Folder hierarchy capture uses one pass through the keys. Basis and the native shape key
+data blocks are retained; geometry is not copied or reconstructed by the reorder planner.
+
+The synthetic benchmark in `tests/blender_performance.py` creates three grid meshes with
+220 combined keys (including folders) and joins and sorts them. Run it in a fresh background
+Blender session:
+
+```sh
+blender --background --factory-startup --python tests/blender_performance.py -- --grid 128
+```
+
+Illustrative before/after results on Blender 5.0 with 49,152 combined vertices:
+
+| Operation | Previous native move calls | Optimized calls | Previous total time | Optimized total time |
+| --- | ---: | ---: | ---: | ---: |
+| Join with folders | 5,328 | 146 | 0.255 s | 0.132 s |
+| Alphabetical sort | 2,484 | 216 | 0.107 s | 0.041 s |
+
+These are individual background measurements on synthetic meshes, not predictions for every
+project. Real timings depend on geometry, drivers, modifiers, other scene dependencies, and
+hardware. Blender's native joining still has to combine mesh and shape key geometry; the planner
+reduces the add-on's subsequent reordering work.

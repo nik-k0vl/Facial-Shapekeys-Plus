@@ -2,8 +2,6 @@ import bpy
 
 from . import core
 
-import itertools
-
 
 class Tree:
     """
@@ -44,24 +42,24 @@ class Tree:
         return json.dumps(self.tree, indent=4, default=repr)
     
     def _tree(self, keys):
-        branch = []
-        
-        stop = len(keys)
-        
-        i = 0
-        
-        while i < stop:
-            key = keys[i]
-            children = core.folder.get_children(key)
-            
+        root = []
+        # Each stack frame stores a branch and its remaining direct child count.
+        stack = [[root, None]]
+        for key in keys:
+            while len(stack) > 1 and stack[-1][1] == 0:
+                stack.pop()
+            branch, remaining = stack[-1]
+            if remaining is not None:
+                stack[-1][1] -= 1
             if core.key.is_folder(key):
-                branch.append([key.name] + list(itertools.chain(self._tree(children))))
+                folder = [key.name]
+                branch.append(folder)
+                children = max(0, core.folder.get_block_value(key, 'children'))
+                if children:
+                    stack.append([folder, children])
             else:
                 branch.append(key.name)
-            
-            i += 1 + len(children)
-        
-        return branch
+        return root
     
     def forget(self):
         self.cache = {
@@ -132,11 +130,13 @@ class Tree:
                 return (root, i)
     
     def move(self, name, mode):
+        if name == self.get_flattened()[0]:
+            return
         ans = self.ancestry(name)
         loc = self.locate(name, ans[-1])
         
         if mode == 'TOP':
-            loc[0].insert(len(ans) > 1 or loc[1] > 1, loc[0].pop(loc[1]))
+            loc[0].insert(1, loc[0].pop(loc[1]))
         elif mode == 'UP':
             loc[0].insert(core.utils.loop(loc[1] - 1, len(ans) > 1, len(loc[0])), loc[0].pop(loc[1]))
         elif mode == 'DOWN':
@@ -237,22 +237,39 @@ class Tree:
         return core.utils.get(*self.locate(name))
     
     def apply(self):
-        """Sorts the object's shape keys according to this Tree."""
+        """Apply this hierarchy with a bounded number of native shape key moves."""
         
         obj = bpy.context.object
         key_blocks = obj.data.shape_keys.key_blocks
         
-        for destination, name in enumerate(core.utils.flatten(self.tree)):
+        self.forget()
+        desired = self.get_flattened()
+        # Older Blender versions let TOP replace Basis for absolute keys.
+        moves = core.reorder.plan_moves(
+            list(key_blocks.keys()), desired, allow_top=obj.data.shape_keys.use_relative)
+        for name, mode, repetitions in moves:
             index = key_blocks.find(name)
-            
-            while index != destination:
+            for _ in range(repetitions):
                 obj.active_shape_key_index = index
-                bpy.ops.object.shape_key_move(type='UP' if destination < index else 'DOWN')
-                
-                index += (-1 if destination < index else 1)
-            
-            if core.key.is_folder(key_blocks[name]):
-                core.folder.set_block_value(key_blocks[name], 'children', len(self.get(name)) - 1)
+                if 'FINISHED' not in bpy.ops.object.shape_key_move(type=mode):
+                    raise RuntimeError('Could not move shape key: ' + name)
+                if mode == 'UP':
+                    index -= 1
+
+        if list(key_blocks.keys()) != desired:
+            raise RuntimeError('Shape key order does not match the requested hierarchy')
+
+        # Counts can change even when no reordering was necessary, such as during cleanup.
+        def update_counts(branch):
+            for item in branch:
+                if isinstance(item, list):
+                    key = key_blocks[item[0]]
+                    children = len(item) - 1
+                    if core.folder.get_block_value(key, 'children') != children:
+                        core.folder.set_block_value(key, 'children', children)
+                    update_counts(item[1:])
+
+        update_counts(self.tree)
 
 
 tree = Tree

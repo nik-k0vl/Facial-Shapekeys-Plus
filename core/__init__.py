@@ -5,6 +5,7 @@ from . import key
 from . import folder
 from . import driver
 from . import join
+from . import reorder
 
 # Reference to bpy.context.scene.shape_keys_plus.
 settings = None

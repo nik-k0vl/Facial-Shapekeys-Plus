@@ -1,3 +1,10 @@
+v2.2.6
+    - PATCH
+        - Optimized the shared key reordering used by joining, sorting, and folder operations.
+            Plans direct TOP/BOTTOM moves with a bounded operator count, retaining adjacent
+            moves for small edits. Reads folder hierarchies in one pass and avoids unchanged
+            child-count writes. Preserves native shape key identities and relative-key links.
+
 v2.2.5
     - PATCH
         - Updated sorting to handle no selection (sort everything), a single checked key,
