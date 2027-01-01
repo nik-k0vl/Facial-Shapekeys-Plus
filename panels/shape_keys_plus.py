@@ -18,6 +18,13 @@ class DATA_PT_shape_keys_plus(bpy.types.Panel):
         return obj and obj.type in valid_types
     
     def draw(self, context):
+        self._draw_shape_keys(context)
+        self.layout.separator()
+        footer = self.layout.row()
+        footer.alignment = 'RIGHT'
+        footer.operator('object.skp_shape_key_remove_empty', icon='TRASH')
+
+    def _draw_shape_keys(self, context):
         layout = self.layout
         
         core.settings = context.scene.shape_keys_plus

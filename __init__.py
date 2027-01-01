@@ -12,7 +12,7 @@ from . import join_support
 bl_info = {
     "name": "Facial-Shapekeys++",
     "author": "Michael Glen Montague, MooshPaw (AI-coded), xonxt (AI-coded)",
-    "version": (2, 2, 4),
+    "version": (2, 2, 5),
     "blender": (2, 93, 0),
     "location": "Properties > Object Data > Facial-Shapekeys++",
     "description": "Adds a panel with extra options for creating, sorting, viewing, and driving shape keys.",
@@ -27,7 +27,7 @@ bl_info = {
 bl_info_en_US = {
     "name": "Facial-Shapekeys++",
     "author": "Michael Glen Montague, MooshPaw (AI-coded), xonxt (AI-coded)",
-    "version": (2, 2, 4),
+    "version": (2, 2, 5),
     "blender": (2, 93, 0),
     "location": "Properties > Object Data > Facial-Shapekeys++",
     "description": "Adds a panel with extra options for creating, sorting, viewing, and driving shape keys.",
@@ -39,7 +39,7 @@ bl_info_en_US = {
 bl_info_ja_JP = {
     "name": "Facial-Shapekeys++",
     "author": "Michael Glen Montague, MooshPaw (AI-coded), xonxt (AI-coded)",
-    "version": (2, 2, 4),
+    "version": (2, 2, 5),
     "blender": (2, 93, 0),
     "location": "プロパティ ⇒ オブジェクトデータ ⇒ Facial-Shapekeys++",
     "description": "シェイプキーの作成、整理、表示、操作を行うための追加オプションを備えたパネルを追加します。",
@@ -440,6 +440,7 @@ classes = (
     operators.ShapeKeyMove,
     operators.ShapeKeyParent,
     operators.ShapeKeyRemove,
+    operators.ShapeKeyRemoveEmpty,
     operators.ShapeKeySelect,
     operators.ShapeKeySort,
     operators.VariableAdd,

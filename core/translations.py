@@ -234,6 +234,13 @@ _strings_src = {
     # shape_keys_plus/operators/shape_key_remove.py
     'operators.ShapeKeyRemove.bl_label': "Remove Shape Key",
     'operators.ShapeKeyRemove.bl_description': "Remove active or selected shape key(s) from the object",
+
+    # shape_keys_plus/operators/shape_key_remove_empty.py
+    'operators.ShapeKeyRemoveEmpty.bl_label': "Remove Empty Shape Keys",
+    'operators.ShapeKeyRemoveEmpty.bl_description':
+        "Check every shape key on the active mesh and remove keys whose vertices stay within 1e-9 "
+        "of Basis. Preserve Basis, folders, and nesting; ignore checkbox selection",
+    'operators.ShapeKeyRemoveEmpty.report[Removed %s]': "Removed %s empty shape key(s)",
     
     # shape_keys_plus/operators/shape_key_select.py
     'operators.ShapeKeySelect.bl_label': "Select/Deselect Shape Key",

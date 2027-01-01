@@ -92,6 +92,13 @@ active key, checkbox selections, and Shift-click starting key are preserved.
 
 # New Features
 
+- **Remove Empty Shape Keys**
+> The button at the bottom of the panel checks every shape key on the active mesh,
+> regardless of checkbox selection. It removes keys only when every vertex is within
+> `1e-9` of Basis, measured as a distance in mesh coordinates. Basis, all folders (even
+> empty ones), folder nesting, and surviving key order are preserved. Surviving selections
+> and the active key are retained. The operation supports Undo and Redo.
+
 - **Copy Shape Key, Inverted**
 > Copies a shapekey as if its value was -1. but with a normalized value (goes from 0 to 1)
 

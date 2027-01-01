@@ -1,3 +1,12 @@
+v2.2.5
+    - PATCH
+        - Added a Remove Empty Shape Keys button at the bottom of the add-on panel.
+            Checks every non-folder shape key against Basis using a per-vertex distance
+            threshold of 1e-9 in mesh coordinates, regardless of checkbox selection.
+        - Preserves Basis, all folders (including newly empty folders), hierarchy, and
+            surviving key order. Repairs folder child counts and retains surviving
+            selections, the active key, and the Shift-click starting key. Supports undo/redo.
+
 v2.2.4
     - PATCH
         - Credited MooshPaw and xonxt as fork maintainers with AI-coded contributions in the add-on metadata.

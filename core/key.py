@@ -44,6 +44,42 @@ def get_driver(key, fcurve=False):
     return None
 
 
+def find_empty_names(obj, threshold=1e-9):
+    """Find non-folder keys whose vertex distances from the Basis are all <= threshold."""
+    shape_keys = obj.data.shape_keys
+    if not shape_keys:
+        return []
+
+    basis = shape_keys.reference_key
+    count = len(basis.data) * 3
+    reference = array.array('f', [0.0]) * count
+    coordinates = array.array('f', [0.0]) * count
+    if count:
+        basis.data.foreach_get('co', reference)
+    threshold_squared = threshold * threshold
+    empty = []
+
+    for key in shape_keys.key_blocks:
+        if key == basis or is_folder(key):
+            continue
+        if count:
+            key.data.foreach_get('co', coordinates)
+        # Exact copies are common; array comparison avoids a Python loop for these keys.
+        if coordinates == reference:
+            empty.append(key.name)
+            continue
+        for offset in range(0, count, 3):
+            dx = coordinates[offset] - reference[offset]
+            dy = coordinates[offset + 1] - reference[offset + 1]
+            dz = coordinates[offset + 2] - reference[offset + 2]
+            # A non-finite difference also fails this test, so invalid data is retained.
+            if not (dx * dx + dy * dy + dz * dz <= threshold_squared):
+                break
+        else:
+            empty.append(key.name)
+    return empty
+
+
 def invert_data(key):
     """
     Inverts a shape key's vertex offsets relative to its relative key, in place.

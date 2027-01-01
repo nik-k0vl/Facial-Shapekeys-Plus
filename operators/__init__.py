@@ -18,6 +18,7 @@ from .shape_key_mirror import OBJECT_OT_skp_shape_key_mirror as ShapeKeyMirror
 from .shape_key_move import OBJECT_OT_skp_shape_key_move as ShapeKeyMove
 from .shape_key_parent import OBJECT_OT_skp_shape_key_parent as ShapeKeyParent
 from .shape_key_remove import OBJECT_OT_skp_shape_key_remove as ShapeKeyRemove
+from .shape_key_remove_empty import OBJECT_OT_skp_shape_key_remove_empty as ShapeKeyRemoveEmpty
 from .shape_key_select import OBJECT_OT_skp_shape_key_select as ShapeKeySelect
 from .shape_key_sort import OBJECT_OT_skp_shape_key_sort as ShapeKeySort
 from .variable_add import DRIVER_OT_skp_variable_add as VariableAdd
